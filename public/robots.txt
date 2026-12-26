@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://circasync.vercel.app/sitemap.xml
+Sitemap: https://circasync-pi.vercel.app/sitemap.xml

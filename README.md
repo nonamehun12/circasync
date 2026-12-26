@@ -1,7 +1,7 @@
 # CircaSync — Caffeine Half-Life, 90-Min Sleep Cycle & Circadian Energy Optimizer
 
 **Built for GenHacks 2026 (Healthcare & Environmental Track)**
-- **Live App (Vercel):** https://circasync.vercel.app
+- **Live App (Vercel):** https://circasync-pi.vercel.app
 - **Automated Test Suite:** `npm test` (**10 / 10 tests passing**, zero runtime dependencies)
 
 ## The Everyday Health Problem
