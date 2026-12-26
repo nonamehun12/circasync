@@ -272,11 +272,11 @@ function renderCircadianSvg(points, bedtimeHour, peakMg) {
     svg.appendChild(svgEl("text", { x: xOf(h), y: H - 9, "text-anchor": "middle", fill: c.axis, "font-size": 10.5 }, `${String(h % 24).padStart(2, "0")}:00`));
   }
 
-  // Compact Legend
-  svg.appendChild(svgEl("line", { x1: W - 310, y1: 12, x2: W - 290, y2: 12, stroke: c.teal, "stroke-width": 2.8 }));
-  svg.appendChild(svgEl("text", { x: W - 284, y: 15, fill: c.axis, "font-size": 10.5, "font-weight": 600 }, "Alertness (%)"));
-  svg.appendChild(svgEl("line", { x1: W - 188, y1: 12, x2: W - 168, y2: 12, stroke: c.amber, "stroke-width": 2.4 }));
-  svg.appendChild(svgEl("text", { x: W - 162, y: 15, fill: c.axis, "font-size": 10.5, "font-weight": 600 }, "Active Caffeine (mg)"));
+  // Compact Legend (top-left so it never overlaps late-night Bedtime markers on the right)
+  svg.appendChild(svgEl("line", { x1: padL + 4, y1: 11, x2: padL + 24, y2: 11, stroke: c.teal, "stroke-width": 2.8 }));
+  svg.appendChild(svgEl("text", { x: padL + 30, y: 14, fill: c.axis, "font-size": 10.5, "font-weight": 600 }, "Alertness (%)"));
+  svg.appendChild(svgEl("line", { x1: padL + 122, y1: 11, x2: padL + 142, y2: 11, stroke: c.amber, "stroke-width": 2.4 }));
+  svg.appendChild(svgEl("text", { x: padL + 148, y: 14, fill: c.axis, "font-size": 10.5, "font-weight": 600 }, "Active Caffeine (mg)"));
 }
 
 function renderCycleCards(cycles, currentBedHour) {

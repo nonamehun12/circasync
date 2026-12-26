@@ -76,10 +76,14 @@ export function computeCaffeineCurve(drinks, { halfLifeHours = 5.5, bedtimeHour 
   const cleanDrinks = (drinks || []).filter((d) => Number.isFinite(Number(d.mg)) && Number(d.mg) > 0);
   const totalDailyMg = cleanDrinks.reduce((acc, d) => acc + Number(d.mg), 0);
 
-  const levelAt = (hour) => {
+  const levelAt = (hour, allowNextDayWrap = false) => {
     let mg = 0;
     for (const d of cleanDrinks) {
-      const dt = elapsedSinceDrink(d.hour, hour);
+      const dh = normalizeHour(d.hour);
+      let dt = Number(hour) - dh;
+      if (allowNextDayWrap && dt < 0 && Number(hour) <= 5.5 && dh >= 6.0) {
+        dt += 24;
+      }
       if (dt >= 0) {
         mg += Number(d.mg) * Math.pow(2, -dt / hl);
       }
@@ -92,7 +96,7 @@ export function computeCaffeineCurve(drinks, { halfLifeHours = 5.5, bedtimeHour 
   let peakHour = 8;
   for (let i = 0; i <= 48; i++) {
     const h = i * 0.5;
-    const mg = Number(levelAt(h).toFixed(1));
+    const mg = Number(levelAt(h, false).toFixed(1));
     if (mg > peakMg) {
       peakMg = mg;
       peakHour = h;
@@ -102,7 +106,7 @@ export function computeCaffeineCurve(drinks, { halfLifeHours = 5.5, bedtimeHour 
 
   const bedNorm = normalizeHour(bedtimeHour);
   const bedEvalHour = bedNorm <= 5.5 ? bedNorm + 24 : bedNorm;
-  const bedtimeMg = Number(levelAt(bedEvalHour).toFixed(1));
+  const bedtimeMg = Number(levelAt(bedEvalHour, true).toFixed(1));
   const deepSleepImpacted = bedtimeMg > thresholdMg;
 
   // Estimate deep sleep (N3) architecture disruption % based on Drake et al. (JCSM) dose-response
