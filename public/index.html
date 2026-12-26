@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <title>CircaSync — Caffeine Half-Life, Sleep Cycle &amp; Circadian Energy Optimizer</title>
+  <meta name="description" content="Evidence-based caffeine pharmacokinetic decay curve, 90-minute ultradian sleep-cycle planner, Borbely circadian energy simulator, and jet-lag/exam reset schedule." />
+  <link rel="canonical" href="https://circasync.vercel.app/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://circasync.vercel.app/" />
+  <meta property="og:title" content="CircaSync — Caffeine Half-Life, Sleep Cycle &amp; Circadian Energy Optimizer" />
+  <meta property="og:description" content="Stop ruining deep sleep with late caffeine: pharmacokinetic decay curve, 90-minute sleep cycles, 7-day sleep debt readiness, and jet-lag/exam reset schedules." />
+  <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+  <link rel="stylesheet" href="/styles.css?v=1.0" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="/logo.svg" alt="CircaSync logo" class="brand-logo" width="38" height="38" />
+      <div>
+        <div class="brand-row">
+          <h1>CircaSync</h1>
+          <span class="pill-accent">Circadian Lab</span>
+          <span class="pill-muted">Zero-Tracking · Client-Side</span>
+        </div>
+        <p class="subtitle">Caffeine Pharmacokinetics, 90-Min Ultradian Sleep Cycles, Cognitive Readiness &amp; Jet-Lag Reset</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="resetDemoBtn" type="button" class="btn btn-secondary">Reset Demo</button>
+      <button id="exportCsvBtn" type="button" class="btn btn-secondary">Export Sleep CSV</button>
+      <button id="themeToggleBtn" type="button" class="btn btn-primary">Light Mode</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <!-- Top 4 Readiness & Pharmacokinetic KPIs -->
+    <section class="kpi-strip" aria-label="Daily Sleep and Caffeine Key Metrics">
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Cognitive Readiness</span>
+          <span id="kpiStatusBadge" class="badge badge-good">—</span>
+        </div>
+        <strong id="kpiReadinessVal" class="kpi-value">—</strong>
+        <span id="kpiDebtSub" class="kpi-sub">—</span>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Active Caffeine at Bedtime</span>
+          <span id="kpiBedStatusBadge" class="badge badge-warn">—</span>
+        </div>
+        <strong id="kpiBedMgVal" class="kpi-value">—</strong>
+        <span id="kpiBedLossSub" class="kpi-sub">—</span>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Safe Last-Coffee Cutoff</span>
+          <span id="kpiTotalMgTag" class="pill-muted">—</span>
+        </div>
+        <strong id="kpiCutoffVal" class="kpi-value">—</strong>
+        <span id="kpiCutoffSub" class="kpi-sub">—</span>
+      </article>
+      <article class="kpi-card">
+        <div class="kpi-top">
+          <span class="kpi-label">Peak Deep-Work &amp; DLMO</span>
+          <span id="kpiNapTag" class="pill-muted">—</span>
+        </div>
+        <strong id="kpiPeakVal" class="kpi-value">—</strong>
+        <span id="kpiDlmoSub" class="kpi-sub">—</span>
+      </article>
+    </section>
+
+    <div class="workspace">
+      <!-- Left Sidebar: Personal Biology & Drink Logger -->
+      <aside class="panel controls-panel" aria-label="Personal Sleep Profile and Caffeine Intake">
+        <div class="panel-head">
+          <h2>Your Circadian Profile</h2>
+          <span id="halfLifeBadge" class="pill-accent">t½ = 5.5h</span>
+        </div>
+
+        <div class="input-grid">
+          <div class="field">
+            <label for="wakeTimeInput">Target Wake Time</label>
+            <input id="wakeTimeInput" type="time" value="07:30" required />
+          </div>
+          <div class="field">
+            <label for="bedTimeInput">Planned Bedtime</label>
+            <input id="bedTimeInput" type="time" value="23:30" required />
+          </div>
+          <div class="field">
+            <label for="sleepNeedInput">Sleep Need (hrs/night)</label>
+            <input id="sleepNeedInput" type="number" min="6" max="10" step="0.5" value="8.0" required />
+          </div>
+          <div class="field">
+            <label for="latencyInput">Fall-Asleep Latency (m)</label>
+            <input id="latencyInput" type="number" min="0" max="60" step="5" value="15" required />
+          </div>
+        </div>
+
+        <div class="field mt-10">
+          <label for="metabolismSelect">CYP1A2 Caffeine Metabolism Speed</label>
+          <select id="metabolismSelect">
+            <option value="4.0">Fast Metabolizer (t½ = 4.0h)</option>
+            <option value="5.5" selected>Average Adult (t½ = 5.5h)</option>
+            <option value="7.5">Slow / Sensitive Metabolizer (t½ = 7.5h)</option>
+          </select>
+        </div>
+
+        <hr class="divider" />
+
+        <div class="panel-head compact">
+          <h3>Today's Caffeine Intake</h3>
+          <button id="clearDrinksBtn" type="button" class="btn btn-secondary btn-xs">Clear</button>
+        </div>
+
+        <form id="drinkForm" class="drink-form" novalidate>
+          <select id="drinkPresetSelect" aria-label="Select drink preset"></select>
+          <div class="drink-row-2">
+            <input id="drinkTimeInput" type="time" value="14:00" required aria-label="Drink time" />
+            <input id="drinkMgInput" type="number" min="5" max="400" step="1" value="140" required aria-label="Caffeine mg" />
+            <button type="submit" class="btn btn-primary btn-sm">+ Add</button>
+          </div>
+        </form>
+
+        <ul id="drinkList" class="drink-list" aria-label="Logged drinks today"></ul>
+
+        <hr class="divider" />
+
+        <div class="panel-head compact">
+          <h3 class="mini-title">Live Health &amp; Sleep Alerts</h3>
+        </div>
+        <ul id="alertList" class="alert-list"></ul>
+      </aside>
+
+      <!-- Right Main Workspace: Accessible 3-Tab Panel -->
+      <section class="panel main-panel">
+        <div class="tabs-bar">
+          <div class="tablist" role="tablist" aria-label="CircaSync Views">
+            <button type="button" role="tab" id="tab-btn-curve" aria-selected="true" aria-controls="panel-curve" tabindex="0" class="tab-btn" data-panel="panel-curve">24h Caffeine &amp; Energy Curve</button>
+            <button type="button" role="tab" id="tab-btn-shift" aria-selected="false" aria-controls="panel-shift" tabindex="-1" class="tab-btn" data-panel="panel-shift">Jet-Lag &amp; Exam Reset</button>
+            <button type="button" role="tab" id="tab-btn-log" aria-selected="false" aria-controls="panel-log" tabindex="-1" class="tab-btn" data-panel="panel-log">7-Day Sleep Debt Log</button>
+          </div>
+          <span class="pill-muted">Borbély Two-Process + PK Model</span>
+        </div>
+
+        <!-- TAB 1: 24h Pharmacokinetic & Circadian Curve + 90-Min Cycles -->
+        <div id="panel-curve" role="tabpanel" aria-labelledby="tab-btn-curve" class="tab-panel">
+          <article class="subcard mb-14">
+            <div class="panel-head compact">
+              <div>
+                <h3>24-Hour Caffeine Bloodstream Decay (mg) &amp; Circadian Alertness (0–100)</h3>
+                <p class="subcard-sub">Amber curve tracks active caffeine vs. the 25 mg deep-sleep cutoff; teal curve models Borbély cognitive alertness</p>
+              </div>
+              <span id="chartPeakBadge" class="pill-accent">—</span>
+            </div>
+            <svg id="circadianSvg" viewBox="0 0 840 270" role="img" aria-label="24-hour caffeine decay and circadian alertness chart"></svg>
+          </article>
+
+          <article class="subcard">
+            <div class="panel-head compact">
+              <div>
+                <h3>90-Minute Ultradian Sleep-Cycle Bedtime Planner</h3>
+                <p class="subcard-sub">Click any cycle card to lock that bedtime into your live caffeine cutoff &amp; readiness model</p>
+              </div>
+              <span id="cycleWakeTag" class="pill-muted">Wake 07:30</span>
+            </div>
+            <div id="cycleGrid" class="cycle-grid"></div>
+          </article>
+        </div>
+
+        <!-- TAB 2: Jet-Lag & Exam-Week Circadian Phase-Shift Planner -->
+        <div id="panel-shift" role="tabpanel" aria-labelledby="tab-btn-shift" class="tab-panel" hidden>
+          <article class="subcard mb-14">
+            <div class="panel-head compact">
+              <div>
+                <h3>Circadian Phase-Shift Schedule (Jet-Lag or Exam-Week Reset)</h3>
+                <p class="subcard-sub">Generates a day-by-day sunlight, blue-light avoidance, melatonin, and caffeine cutoff protocol</p>
+              </div>
+              <span id="shiftDirBadge" class="badge badge-good">—</span>
+            </div>
+            <div class="shift-controls">
+              <div class="field">
+                <label for="shiftPresetSelect">Quick Scenario</label>
+                <select id="shiftPresetSelect"></select>
+              </div>
+              <div class="field">
+                <label for="shiftCurrentBed">Current Sleep Onset</label>
+                <input id="shiftCurrentBed" type="time" value="02:30" />
+              </div>
+              <div class="field">
+                <label for="shiftTargetBed">Goal Bedtime</label>
+                <input id="shiftTargetBed" type="time" value="23:00" />
+              </div>
+              <div class="field">
+                <label for="shiftSpeedSelect">Daily Shift Pace</label>
+                <select id="shiftSpeedSelect">
+                  <option value="1.0" selected>Gentle (1.0h / day)</option>
+                  <option value="1.5">Fast (1.5h / day)</option>
+                </select>
+              </div>
+            </div>
+          </article>
+
+          <div tabindex="0" role="region" aria-labelledby="shift-caption" class="table-wrapper">
+            <table class="data-table">
+              <caption id="shift-caption" class="visually-hidden">Day-by-Day Circadian Phase Shift Schedule</caption>
+              <thead>
+                <tr>
+                  <th>Day</th>
+                  <th>Target Bed → Wake</th>
+                  <th>Seek Bright Light</th>
+                  <th>Avoid Light</th>
+                  <th>Caffeine Cutoff</th>
+                  <th>Melatonin Cue</th>
+                </tr>
+              </thead>
+              <tbody id="shiftTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 3: 7-Day Sleep Debt Tracker -->
+        <div id="panel-log" role="tabpanel" aria-labelledby="tab-btn-log" class="tab-panel" hidden>
+          <article class="subcard mb-14">
+            <div class="panel-head compact">
+              <div>
+                <h3>7-Day Sleep Duration vs. Personal Sleep Need</h3>
+                <p class="subcard-sub">Tracks cumulative sleep debt and estimates recovery nights needed</p>
+              </div>
+              <span id="recoveryTag" class="pill-accent">—</span>
+            </div>
+            <svg id="sleepDebtSvg" viewBox="0 0 840 210" role="img" aria-label="7-day sleep hours bar chart"></svg>
+          </article>
+
+          <form id="sleepLogForm" class="log-form" novalidate>
+            <input id="logDate" type="date" value="2026-12-26" required aria-label="Sleep date" />
+            <input id="logHours" type="number" min="1" max="14" step="0.1" value="7.5" required placeholder="Hours" aria-label="Hours slept" />
+            <input id="logCaff" type="number" min="0" max="1000" step="10" value="180" required placeholder="Caffeine mg" aria-label="Caffeine mg" />
+            <input id="logNote" type="text" maxlength="100" placeholder="Sleep quality note" aria-label="Sleep note" />
+            <button type="submit" class="btn btn-primary btn-sm">Log Night</button>
+          </form>
+
+          <div tabindex="0" role="region" aria-labelledby="log-caption" class="table-wrapper">
+            <table class="data-table">
+              <caption id="log-caption" class="visually-hidden">7-Day Sleep and Caffeine History</caption>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Sleep Hours</th>
+                  <th>Vs. Need</th>
+                  <th>Daily Caffeine</th>
+                  <th>Notes</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="sleepLogTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <strong>CircaSync</strong> · Built for GenHacks 2026 (Healthcare &amp; Environmental Track) · 100% Client-Side Privacy · Zero Tracking · Evidence-Based Pharmacokinetics
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script type="module" src="/app.js?v=1.0"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "circasync",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Evidence-based caffeine pharmacokinetic decay tracker, 90-minute ultradian sleep-cycle planner, Borbely circadian energy curve, and jet-lag/exam-week shift optimizer.",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}
